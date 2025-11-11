@@ -19,8 +19,8 @@ def optimize_vman(
           x_scaler, 
           y_scaler, 
           log_trajectories=False,
-          n_starts=5,
-          eps=1e-2,
+          n_starts=20,
+          eps=1e-1,
           maxiter=50
           ):
     
