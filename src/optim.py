@@ -8,9 +8,29 @@ def objective_fn(sol):
         biomass_final = sol.y[2, -1] #assuming index 2 for biomass and y being time evo
         return biomass_final
 
+<<<<<<< HEAD
 def optimize_vman(model, hybrid_ode, z0, t_span, N, t_eval_points, bounds, x_scaler, y_scaler, log_trajectories=False):
     
     print("this statement is new")
+=======
+def optimize_vman(
+          model, 
+          hybrid_ode, 
+          z0, 
+          t_span, 
+          N, 
+          t_eval_points, 
+          bounds, 
+          x_scaler, 
+          y_scaler, 
+          log_trajectories=False,
+          n_starts=20,
+          eps=1e-1,
+          maxiter=50
+          ):
+    
+
+>>>>>>> optim
 
     """
     Optimize the vman control trajectory to maximize biomass.
@@ -50,12 +70,26 @@ def optimize_vman(model, hybrid_ode, z0, t_span, N, t_eval_points, bounds, x_sca
 
     control_times = np.linspace(t_span[0], t_span[1], N+1) #split up the timespan into N+1 blocks
     logs=[]
+<<<<<<< HEAD
 
     def simulate(vman_values):
         def vman_t(t):
             idx = np.searchsorted(control_times, t, side='right') - 1
             idx = np.clip(idx, 0 , N - 1)
             return vman_values[idx]
+=======
+    best_result = None
+    best_value = -np.inf
+
+
+
+    def simulate(vman_values):
+        def vman_t(t):
+            print(f"control_times: {control_times}, vman_values: {vman_values}")
+            interpol = np.interp(t, control_times[1:], vman_values)
+            print(f"interpol: {interpol}")
+            return interpol
+>>>>>>> optim
         
 
         def rhs(t, z):
@@ -82,6 +116,7 @@ def optimize_vman(model, hybrid_ode, z0, t_span, N, t_eval_points, bounds, x_sca
              return np.inf #penalizing integration failures
         return -objective_fn(sol)
     
+<<<<<<< HEAD
     result = minimize(
         cost, 
         x0=np.ones(N)*5,
@@ -93,3 +128,31 @@ def optimize_vman(model, hybrid_ode, z0, t_span, N, t_eval_points, bounds, x_sca
          return result, logs
     else:
         return result
+=======
+    # Multi-start loop
+    for i in range(n_starts):
+        x0 = np.random.uniform(
+            low=[b[0] for b in bounds],
+            high=[b[1] for b in bounds],
+        )
+        print(f"\n=== Starting optimization run {i+1}/{n_starts} ===")
+        print(f"Initial vman mean: {np.mean(x0):.3f}")
+
+        result = minimize(
+            cost,
+            x0=x0,
+            bounds=bounds,
+            method="L-BFGS-B",
+            options={"eps": eps, "maxiter": maxiter},
+        )
+
+        final_value = -result.fun
+        print(f"Run {i+1} done, final biomass = {final_value:.4f}")
+
+        if final_value > best_value:
+            best_value = final_value
+            best_result = result
+
+    print(f"\n✅ Best biomass = {best_value:.4f}")
+    return best_result, logs
+>>>>>>> optim
